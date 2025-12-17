@@ -9,8 +9,13 @@ CONFIG_OF_PRIOR_STAGE=y
 CONFIG_BOOTDELAY=5
 CONFIG_HUSH_PARSER=y
 CONFIG_USE_BOOTCOMMAND=y
-# Boot with mmc if mmc probes normally, else boot with spi (get CS from "boot-with" in device tree)
-CONFIG_BOOTCOMMAND="fdt addr ${fdtcontroladdr}; if mmc info; then mmc read 90000000 2000 5000; else fdt get value boot-with /soc/spi boot-with; if sf probe 0:${boot-with}; then sf read 90000000 400000 800000; fi; fi; bootm 90000000 - ${fdtcontroladdr};"
+
+# fdt_high=0xffffffffffffffff tells u-boot to avoid copying the device tree blob
+# to a different address 
+
+# Boot directly (assume kernel is preloaded in RAM) using
+# bootm cmd bootm <compressed kernel addr> <initrd not used so [-]> <dtb addr>
+CONFIG_BOOTCOMMAND="fdt addr e0000000; bootm d0000000 - e0000000;"
 CONFIG_DISPLAY_CPUINFO=y
 CONFIG_SPL_SPI_FLASH_MTD=y
 CONFIG_CMD_GPT=y
